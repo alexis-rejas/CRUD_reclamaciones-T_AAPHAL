@@ -1,110 +1,117 @@
-# CRUD AAPHAL - Reclamaciones (Transaccional)
+# CRUD AAPHAL — Reclamaciones (Transaccional)
+Aplicación de escritorio en Java Swing para gestionar reclamaciones.
 
-Aplicación de escritorio en Java Swing para gestionar reclamaciones de la Asociación de Agricultores de Palta (AAPHAL).
+**Esta es la tabla TRANSACCIONAL del proyecto AAPHAL, conectada a la BD compartida `aaphal_db`**
 
-**Esta es la tabla TRANSACCIONAL vinculada a la tabla maestra `tipos_reclamo`**
+Proyecto de escritorio en Java (Swing) con conexión a MySQL a la base de datos compartida `aaphal_db` con los otros CRUDs.
 
-## 📋 Características
+---
 
-### CRUD Transaccional - Reclamaciones
-- ✅ Crear reclamaciones (con FK a tipos_reclamo)
-- ✅ Listar reclamaciones con JOIN a tabla maestra
-- ✅ Editar estado, respuesta y datos
-- ✅ Eliminar reclamaciones
-- ✅ Filtrar por estado (pendiente, en_proceso, resuelto)
-- ✅ Filtrar por tipo de reclamo
+## ✅ Requisitos — Instalar en orden
 
-### Base de Datos Compartida
-- ✅ **MISMA BD** que el sitio web (aaphal_db)
-- ✅ **MISMA BD** que el CRUD maestro (tipos_reclamo)
-- ✅ Integridad referencial con FK
-- ✅ JOINs con tabla maestra
+### 1. Java JDK 17
+- Descargar: https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html
+- Instalar y verificar en terminal:
+  ```
+  java -version
+  ```
+  Debe mostrar: `java version "17.x.x"`
 
-## 🛠️ Requisitos
+### 2. IntelliJ IDEA Community (gratis)
+- Descargar: https://www.jetbrains.com/idea/download/
+- Instalar con opciones por defecto
 
-- Java 11+
-- Maven 3.6+
-- MySQL 8.0+
-- IntelliJ IDEA
+### 3. Docker Desktop
+- Descargar: https://www.docker.com/products/docker-desktop/
+- Instalar y **abrirlo** antes de correr el proyecto
+- Verificar en terminal:
+  ```
+  docker -v
+  ```
 
-## 📦 Instalación
+### 4. MySQL Workbench (opcional, para ver la BD)
+- Descargar: https://dev.mysql.com/downloads/workbench/
+- Instalar con opciones por defecto
 
-1. Clona el repositorio:
-```bash
+---
+
+## 🚀 Pasos para correr el proyecto
+
+### Paso 1 — Clonar el repositorio
+Abrir terminal (PowerShell o CMD) y ejecutar:
+```
 git clone https://github.com/alexis-rejas/CRUD_reclamaciones-T_AAPHAL.git
 cd CRUD_reclamaciones-T_AAPHAL
 ```
 
-2. Instala dependencias:
-```bash
-mvn clean install
+### Paso 2 — Levantar la base de datos con Docker
+**IMPORTANTE**: La base de datos ya está levantada desde el sitio web Flask. Solo verifica que Docker Desktop esté abierto.
+
+Si necesitas levantar manualmente (solo si no está corriendo):
 ```
-
-3. **IMPORTANTE:** Verifica que apunta a la MISMA BD en `DatabaseConnection.java`:
-```java
-private static final String URL = "jdbc:mysql://127.0.0.1:3307/aaphal_db";
-private static final String USER = "aaphal_user";
-private static final String PASSWORD = "aaphal1234";
+cd ..\..\ASE252S2__T07__WP
+docker-compose up -d
 ```
+Esto levanta MySQL en el puerto **3307** con:
+- Usuario: `aaphal_user`
+- Contraseña: `aaphal1234`
+- Base de datos: `aaphal_db`
 
-4. Ejecuta:
-```bash
-mvn exec:java@run
-```
+### Paso 3 — Crear la tabla en la base de datos
+**NOTA**: Las tablas ya están creadas en `aaphal_db` por el sitio web Flask. No necesitas hacer nada.
 
-O desde IntelliJ: Click derecho en `Main.java` → Run 'Main.main()'
+Si necesitas verificarlas, puedes conectarte con MySQL Workbench.
 
-## 📁 Estructura
+### Paso 4 — Abrir el proyecto en IntelliJ
+1. Abrir IntelliJ IDEA
+2. Clic en **Open**
+3. Seleccionar la carpeta `CRUD_reclamaciones-T_AAPHAL`
+4. Esperar a que Maven descargue las dependencias automáticamente
 
-```
-src/main/java/vallegrande/edu/pe/
-├── Main.java
-├── controller/
-│   └── ReclamacionController.java
-├── dao/
-│   └── ReclamacionDAO.java
-├── model/
-│   └── Reclamacion.java
-├── util/
-│   └── DatabaseConnection.java
-└── view/
-    ├── MainFrame.java
-    └── panels/
-        └── ReclamacionPanel.java
-```
+### Paso 5 — Correr el proyecto
+1. En IntelliJ: **Build → Rebuild Project**
+2. Luego: **Run → Run 'Main'**
+3. Se abre la ventana del sistema
 
-## 🗄️ Base de Datos
+---
 
-Usa la tabla transaccional:
+## 🔌 Conexión a MySQL Workbench (opcional)
+Para ver los datos directamente en la base de datos compartida:
 
+| Campo | Valor |
+|---|---|
+| Hostname | `127.0.0.1` |
+| Port | `3307` |
+| Username | `aaphal_user` |
+| Password | `aaphal1234` |
+
+Consulta para ver reclamaciones:
 ```sql
-CREATE TABLE reclamaciones (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(100) NOT NULL,
-    correo VARCHAR(150) NOT NULL,
-    telefono VARCHAR(20) NOT NULL,
-    tipo_reclamo_id INT NOT NULL,          -- FK a tabla maestra
-    descripcion TEXT NOT NULL,
-    estado VARCHAR(50) DEFAULT 'pendiente',
-    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    fecha_resolucion DATETIME NULL,
-    respuesta TEXT NULL,
-    FOREIGN KEY (tipo_reclamo_id) REFERENCES tipos_reclamo(id)
-);
+SELECT * FROM aaphal_db.reclamaciones;
 ```
 
-## 🔗 Relación con otras aplicaciones
+---
 
-- 🌐 **Sitio Web (Flask):** Usa misma BD para formularios
-- 💻 **CRUD Maestro (Java):** Gestiona tipos_reclamo en misma BD
-- 📊 **Este CRUD:** Gestiona reclamaciones (tabla transaccional)
+## 📁 Estructura del proyecto
+```
+CRUD_reclamaciones-T_AAPHAL/
+├── src/main/java/vallegrande/edu/pe/
+│   ├── Main.java                # Punto de entrada
+│   ├── controller/
+│   │   └── ReclamacionController.java
+│   ├── dao/
+│   │   └── ReclamacionDAO.java
+│   ├── model/
+│   │   └── Reclamacion.java
+│   ├── util/
+│   │   └── DatabaseConnection.java
+│   └── view/
+│       ├── MainFrame.java
+│       └── ReclamacionPanel.java
+└── pom.xml                      # Dependencias Maven
+```
 
-**TODOS conectados a: `aaphal_db`**
+---
 
-## 👥 Autor
-
-Alexis Rejas - Universidad VallGrande
-
-## 📄 Licencia
-
-Proyecto educativo - AAPHAL 2026
+## ⚙️ Dependencias (se descargan automáticamente con Maven)
+- `mysql-connector-j 8.3.0` — Driver JDBC para MySQL
